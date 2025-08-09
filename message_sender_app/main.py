@@ -3,15 +3,15 @@ from flight_search import FlightSearch
 from notification_manager import NotificationManager
 
 # Configuration
-SHEETY_TOKEN = "my_secret_token_123"
-RAPIDAPI_KEY = "591f43a637msh3510aa58e990854p1fcd63jsna4e50bb31331"
-TWILIO_ACCOUNT_SID = "AC5dc1526bb47d7e8d2e8529fad669fd12"
-TWILIO_AUTH_TOKEN = "1ec3e0f6095bebd74e477a3279629a13"
-TWILIO_PHONE_NUMBER = "+12565964039"
-RECIPIENT_PHONE_NUMBER = "+251967820769"
-sender_email = "mensurzubeyr87@gmail.com"
-password = "oumw zcxq klbj jxcn"
-bearer_token = "my_secret_#_1234"
+SHEETY_TOKEN = "key"
+RAPIDAPI_KEY = "key"
+TWILIO_ACCOUNT_SID = "key"
+TWILIO_AUTH_TOKEN = "key"
+TWILIO_PHONE_NUMBER = "key"
+RECIPIENT_PHONE_NUMBER = "key"
+sender_email = "key"
+password = "key"
+bearer_token = "key"
 
 
 
@@ -65,4 +65,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
