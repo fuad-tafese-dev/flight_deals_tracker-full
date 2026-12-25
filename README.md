@@ -1,52 +1,35 @@
 # Flight Deals Tracker
 
-A Python flight-deals tracker that checks round-trip fares from Addis Ababa (ADD) to a list of destinations stored in Google Sheets (via Sheety), compares each fare with a target "lowest price" for that destination, and alerts club members by SMS (Twilio) and email (SMTP) when a fare drops below the target. A small Flask web app lets people register for the club with their name and email.
+This is a project I built while learning Python and working with APIs. The idea is simple: I keep a list of cities I want to visit in a Google Sheet, together with the price I am hoping to pay for each one. The script checks flight prices from Addis Ababa (ADD) and if it finds a round trip cheaper than my target price, it sends me an alert by SMS and email.
 
-## Features
-- Reads destinations, IATA codes, target prices, and registered users from Google Sheets through the Sheety API, filling in missing IATA codes automatically
-- Searches round-trip flights with the Amadeus Flight Offers Search API (non-stop first, then with up to one stop), departing 1–180 days ahead with a 7–28 night stay
-- Picks the cheapest offer per destination and compares it with the stored target price
-- Sends an SMS alert via Twilio and an email alert via SMTP to every registered user when a deal is found, including price, route, dates, and stop-over city if any
-- Flask registration page (`sheety_register_app/`) that validates name/email and adds new members to the sheet
+I used the Amadeus API to search for flights. That part took me a while to understand, especially getting the access token with OAuth. The destinations, target prices and the list of registered users all come from Google Sheets through Sheety, so I don't have to change the code when I want to add a new city. If a city in the sheet has no IATA code yet, the script looks it up and fills it in.
 
-## Tech stack
-- Python (`requests`, `python-dotenv`, `twilio`, `smtplib`)
-- Amadeus Flight Offers API (OAuth2 client credentials)
-- Sheety API (Google Sheets as the data store)
-- Twilio (SMS) and SMTP (email)
-- Flask + HTML/CSS for the registration app
+For each destination it first tries to find a direct flight, and if there is none it tries again allowing one stop. The search looks at departures between tomorrow and 180 days from now, with a stay of 7 to 28 nights. When a deal is found, Twilio sends the SMS and the email goes out through SMTP. There is also a small Flask app in `sheety_register_app/` where people can sign up with their name and email to join the club and receive the alerts.
 
-## How it works
-1. `message_sender_app/data_manager.py` loads destinations and users from Sheety.
-2. `message_sender_app/flight_search.py` gets an Amadeus access token, resolves city IATA codes, and searches flight offers.
-3. `message_sender_app/flight_data.py` extracts the cheapest flight from the API response.
-4. `message_sender_app/main.py` compares prices with targets and, for deals, calls `message_sender_app/notification_manager.py` to send SMS and email alerts.
-5. `sheety_register_app/main.py` serves the sign-up form and writes new members to the users sheet.
+The code is split into a few files inside `message_sender_app/`: `data_manager.py` talks to Sheety, `flight_search.py` talks to Amadeus, `flight_data.py` picks the cheapest flight from the results, and `notification_manager.py` sends the messages. `main.py` puts it all together.
 
-## Setup and run
-There is no `requirements.txt` in this repository; install the packages the code imports:
+## Running it
 
-```bash
-git clone https://github.com/fuad-tafese-dev/flight_deals_tracker-full.git
-cd flight_deals_tracker-full
+There is no requirements file in this repo, sorry about that. You need to install the packages yourself:
+
+```
 pip install requests python-dotenv twilio flask
 ```
 
-Set the configuration values at the top of `message_sender_app/main.py` (names only — use your own credentials and never commit real secrets): `SHEETY_PRICES_ENDPOINT`, `SHEETY_USERS_ENDPOINT`, `AMADEUS_API_KEY`, `AMADEUS_API_SECRET`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VIRTUAL_NUMBER`, `TWILIO_VERIFIED_NUMBER`, `SMTP_ADDRESS`, and `SMTP_PASSWORD`. For the registration app, set `SHEETY_ENDPOINT`, `SHEETY_USERNAME`, and `SHEETY_PASSWORD` in `sheety_register_app/main.py`.
+Then you have to put your own keys at the top of `message_sender_app/main.py`. The names are `SHEETY_PRICES_ENDPOINT`, `SHEETY_USERS_ENDPOINT`, `AMADEUS_API_KEY`, `AMADEUS_API_SECRET`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VIRTUAL_NUMBER`, `TWILIO_VERIFIED_NUMBER`, `SMTP_ADDRESS` and `SMTP_PASSWORD`. For the Flask app there are also `SHEETY_ENDPOINT`, `SHEETY_USERNAME` and `SHEETY_PASSWORD` in `sheety_register_app/main.py`. Please use your own credentials and don't commit real secrets like I almost did.
 
-Run the tracker:
-
-```bash
+```
 cd message_sender_app
 python main.py
 ```
 
-Run the registration web app:
+And for the registration page:
 
-```bash
+```
 cd sheety_register_app
 python main.py
 ```
 
-## Author
+One thing I still want to improve is moving the keys into a .env file instead of writing them in the code.
+
 Fuad Tafese — github.com/fuad-tafese-dev
